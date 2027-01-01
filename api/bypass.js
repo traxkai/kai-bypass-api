@@ -1,10 +1,8 @@
 module.exports = async (req, res) => {
-  // CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  // Handle preflight
   if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
@@ -16,16 +14,22 @@ module.exports = async (req, res) => {
     });
   }
 
-  const { url } = req.body || {};
-
-  if (!url || typeof url !== "string") {
-    return res.status(400).json({
-      success: false,
-      message: "URL is required"
-    });
-  }
-
   try {
+    let body = req.body;
+
+    if (typeof body === "string") {
+      body = JSON.parse(body);
+    }
+
+    const url = body?.url;
+
+    if (!url || typeof url !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "URL is required"
+      });
+    }
+
     const parsed = new URL(url);
 
     if (!["http:", "https:"].includes(parsed.protocol)) {
@@ -47,10 +51,10 @@ module.exports = async (req, res) => {
       message: "URL detected successfully. No bypass engine connected."
     });
 
-  } catch {
+  } catch (error) {
     return res.status(400).json({
       success: false,
-      message: "Invalid URL"
+      message: "Invalid URL or JSON body"
     });
   }
 };
