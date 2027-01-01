@@ -1,3 +1,10 @@
+const SUPPORTED_DOMAINS = {
+  linkvertise: ["linkvertise.com", "www.linkvertise.com"],
+  lootlabs: ["lootlabs.gg", "www.lootlabs.gg"],
+  workink: ["work.ink", "www.work.ink"],
+  delta: ["deltaexecutor.com", "www.deltaexecutor.com"]
+};
+
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -11,7 +18,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       name: "KAI BYPASS API",
-      version: "2.4.0",
+      version: "3.0.0",
       status: "online"
     });
   }
@@ -23,33 +30,60 @@ module.exports = async (req, res) => {
     });
   }
 
-  let body = req.body;
-
   try {
-    if (typeof body === "string") {
-      body = JSON.parse(body);
-    }
+    const body = typeof req.body === "string"
+      ? JSON.parse(req.body)
+      : req.body;
 
-    if (!body || typeof body !== "object") {
+    const { url } = body || {};
+
+    if (!url || typeof url !== "string") {
       return res.status(400).json({
         success: false,
-        message: "Body is empty or not JSON",
-        contentType: req.headers["content-type"],
-        bodyType: typeof body
+        message: "URL is required"
+      });
+    }
+
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("Invalid protocol");
+    }
+
+    const hostname = parsed.hostname.toLowerCase();
+
+    let platform = "unknown";
+
+    for (const [name, domains] of Object.entries(SUPPORTED_DOMAINS)) {
+      if (domains.includes(hostname)) {
+        platform = name;
+        break;
+      }
+    }
+
+    if (platform === "unknown") {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported URL domain",
+        domain: hostname
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "JSON received successfully",
-      received: body
+      name: "KAI BYPASS API",
+      version: "3.0.0",
+      status: "detected",
+      platform,
+      domain: hostname,
+      result: null,
+      message: "Link detected successfully. No bypass performed."
     });
 
   } catch (error) {
     return res.status(400).json({
       success: false,
-      message: "JSON parsing failed",
-      error: error.message
+      message: "Invalid URL"
     });
   }
 };
