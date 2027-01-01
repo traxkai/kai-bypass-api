@@ -1,8 +1,24 @@
 const SUPPORTED_DOMAINS = {
-  linkvertise: ["linkvertise.com", "www.linkvertise.com"],
-  lootlabs: ["lootlabs.gg", "www.lootlabs.gg", "links.lootlabs.gg"]
-  workink: ["work.ink", "www.work.ink"],
-  delta: ["deltaexecutor.com", "www.deltaexecutor.com"]
+  linkvertise: [
+    "linkvertise.com",
+    "www.linkvertise.com"
+  ],
+
+  lootlabs: [
+    "lootlabs.gg",
+    "www.lootlabs.gg",
+    "links.lootlabs.gg"
+  ],
+
+  workink: [
+    "work.ink",
+    "www.work.ink"
+  ],
+
+  delta: [
+    "deltaexecutor.com",
+    "www.deltaexecutor.com"
+  ]
 };
 
 module.exports = async (req, res) => {
@@ -18,7 +34,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       name: "KAI BYPASS API",
-      version: "3.0.0",
+      version: "3.0.1",
       status: "online"
     });
   }
@@ -72,7 +88,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       name: "KAI BYPASS API",
-      version: "3.0.0",
+      version: "3.0.1",
       status: "detected",
       platform,
       domain: hostname,
