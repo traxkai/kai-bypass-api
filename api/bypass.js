@@ -1,6 +1,6 @@
 const SUPPORTED_DOMAINS = {
   linkvertise: ["linkvertise.com", "www.linkvertise.com"],
-  lootlabs: ["lootlabs.gg", "www.lootlabs.gg"],
+  lootlabs: ["lootlabs.gg", "www.lootlabs.gg", "links.lootlabs.gg"]
   workink: ["work.ink", "www.work.ink"],
   delta: ["deltaexecutor.com", "www.deltaexecutor.com"]
 };
