@@ -1,46 +1,56 @@
 module.exports = async (req, res) => {
-if (req.method !== "POST") {
-return res.status(405).json({
-success: false,
-message: "Method not allowed"
-});
-}
+  // CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-const { url } = req.body || {};
+  // Handle preflight
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
 
-if (!url) {
-return res.status(400).json({
-success: false,
-message: "URL is required"
-});
-}
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      success: false,
+      message: "Method not allowed"
+    });
+  }
 
-try {
-const parsed = new URL(url);
+  const { url } = req.body || {};
 
-if (!["http:", "https:"].includes(parsed.protocol)) {
-  throw new Error("Invalid protocol");
-}
+  if (!url || typeof url !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "URL is required"
+    });
+  }
 
-if (parsed.hostname !== "auth.platorelay.com") {
-  return res.status(400).json({
-    success: false,
-    message: "Unsupported domain"
-  });
-}
+  try {
+    const parsed = new URL(url);
 
-return res.status(200).json({
-  success: true,
-  status: "detected",
-  domain: parsed.hostname,
-  result: null,
-  message: "URL detected successfully. No bypass engine connected."
-});
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("Invalid protocol");
+    }
 
-} catch {
-return res.status(400).json({
-success: false,
-message: "Invalid URL"
-});
-}
+    if (parsed.hostname !== "auth.platorelay.com") {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported domain"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      status: "detected",
+      domain: parsed.hostname,
+      result: null,
+      message: "URL detected successfully. No bypass engine connected."
+    });
+
+  } catch {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid URL"
+    });
+  }
 };
